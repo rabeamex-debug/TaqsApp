@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-ipa:
@@ -64,3 +64,16 @@ jobs:
           path: build/TaqsApp.ipa
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish IPA to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/TaqsApp.ipa --clobber
+          else
+            gh release create "$TAG" build/TaqsApp.ipa \
+              --title "تطبيق طقس $TAG (IPA)" \
+              --notes "ملف **TaqsApp.ipa** غير موقّع (Unsigned) وجاهز للتثبيت على الآيفون عبر Sideloadly أو AltStore أو SideStore أو TrollStore أو ESign."
+          fi
