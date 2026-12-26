@@ -42,19 +42,21 @@ final class WeatherViewModel: ObservableObject {
             self.unit = .celsius
         }
 
+        let loadedCities: [SavedCity]
         if let data = defaults.data(forKey: savedCitiesKey),
            let decoded = try? JSONDecoder().decode([SavedCity].self, from: data),
            !decoded.isEmpty {
-            self.savedCities = decoded
+            loadedCities = decoded
         } else {
-            self.savedCities = [.defaultCity]
+            loadedCities = [.defaultCity]
         }
+        self.savedCities = loadedCities
 
         if let data = defaults.data(forKey: selectedCityKey),
            let decoded = try? JSONDecoder().decode(SavedCity.self, from: data) {
             self.currentCity = decoded
         } else {
-            self.currentCity = self.savedCities.first ?? .defaultCity
+            self.currentCity = loadedCities.first ?? .defaultCity
         }
     }
 
